@@ -26,12 +26,19 @@ offset_right = 730.0
 offset_bottom = 493.0
 text = "START"
 
-[node name="Button" type="Button" parent="." unique_id=831438153]
+[node name="BackButton" type="Button" parent="." unique_id=831438153]
 offset_left = 223.0
 offset_top = 466.0
 offset_right = 273.0
 offset_bottom = 497.0
 text = "BACK"
+
+[node name="LocalButton" type="Button" parent="." unique_id=2114077669]
+offset_left = 407.0
+offset_top = 465.0
+offset_right = 543.0
+offset_bottom = 496.0
+text = "Add Local Player"
 
 [node name="Header" type="HBoxContainer" parent="." unique_id=1185015763]
 offset_left = 223.0
@@ -80,8 +87,20 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="ConfirmButton" type="Button" parent="." unique_id=1137013686]
+visible = false
+offset_right = 961.0
+offset_bottom = 540.0
+text = "Press A"
+
+[node name="Timer" type="Timer" parent="ConfirmButton" unique_id=1534283673]
+wait_time = 10.0
+one_shot = true
+
 [connection signal="toggled" from="CheckButton" to="." method="_on_check_button_toggled"]
 [connection signal="pressed" from="StartButton" to="." method="_on_start_button_pressed"]
-[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
-[connection signal="pressed" from="Header/Team1Button" to="." method="_on_team_1_button_pressed"]
-[connection signal="pressed" from="Header/Team2Button" to="." method="_on_team_2_button_pressed"]
+[connection signal="pressed" from="BackButton" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="LocalButton" to="." method="_on_local_button_pressed"]
+[connection signal="gui_input" from="Header/Team1Button" to="." method="_on_team_1_button_gui_input"]
+[connection signal="gui_input" from="Header/Team2Button" to="." method="_on_team_2_button_gui_input"]
+[connection signal="gui_input" from="ConfirmButton" to="." method="_on_confirm_button_gui_input"]

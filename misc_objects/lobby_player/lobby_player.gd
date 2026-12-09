@@ -4,6 +4,7 @@ signal kick_requested(peer_id)
 
 @export var peer_id = -1
 @export var steam_id = -1
+@export var device_id = -1
 @export var display_name = ""
 
 @onready var kick_button = $Button
@@ -24,6 +25,10 @@ func update_info():
 		display_name = "(SELF) " + str(peer_id)
 	else:
 		display_name = str(peer_id)
+	
+	if device_id > -1:
+		display_name += "(Player " + str(device_id) + ")"
+	
 	name_label.text = display_name
 
 func _on_button_pressed() -> void:

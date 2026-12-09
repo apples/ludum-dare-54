@@ -49,6 +49,8 @@ func _update_charge_labels(raft_index: int) -> void:
 	charge_labels[raft_index].text = str(raft_charges[raft_index])
 
 func _ready() -> void:
+	setup_input()
+	
 	multiplayer.peer_disconnected.connect(on_error)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.server_disconnected.connect(on_error)
@@ -67,10 +69,32 @@ func _ready() -> void:
 	_update_charge_labels(1)
 	_scene_ready = true
 	
+	
 	if multiplayer.is_server():
 		_try_start_sync()
 	else:
 		MULT_UTILS.notify_gameplay_ready()
+
+func setup_input():
+	var my_players = MULT_UTILS.all_players.filter(func(x): return x.id == multiplayer.get_unique_id())
+	#if my_players.size() < 2:
+		#return
+	#my_players[my_players.find_custom(func(x): return x.device < 0)].device = 127
+	var actions = InputMap.get_actions()
+	for player in my_players:
+		for action in actions:
+			var new_action = action + str(player.device)
+			if InputMap.has_action(new_action):
+				InputMap.erase_action(new_action)
+			InputMap.add_action(new_action)
+			for event in InputMap.action_get_events(action):
+				var e = event.duplicate()
+				if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+					if player.device > -1:
+						e.device = player.device
+						InputMap.action_add_event(new_action, e)
+				elif player.device < 0:
+					InputMap.action_add_event(new_action, e)
 
 func _on_gameplay_peer_ready(_peer_id: int) -> void:
 	_try_start_sync()
@@ -93,9 +117,13 @@ func _try_start_sync() -> void:
 	MULT_UTILS.mult_rng.set_seed(randi())
 	MULT_UTILS.sync_rng.rpc(MULT_UTILS.mult_rng.get_seed())
 	
-	var rtt := MULT_UTILS.get_measured_rtt_msec()
-	if rtt > 0:
-		SyncManager.set_input_delay(clampi(ceili(rtt / 33.333), 2, 6))
+	var all_players = MULT_UTILS.all_players
+	if all_players.all(func(x): return x.id == all_players[0].id):
+		SyncManager.set_input_delay(1)
+	else:
+		var rtt := MULT_UTILS.get_measured_rtt_msec()
+		if rtt > 0:
+			SyncManager.set_input_delay(clampi(ceili(rtt / 33.333), 2, 6))
 	
 	SyncManager.start()
 
@@ -118,24 +146,27 @@ func on_sync_start():
 	raft2.generate_initial_platform(Vector2(3, 8))
 	
 	var mult_ids = []
-	mult_ids.append(multiplayer.get_unique_id())
-	mult_ids.append_array(multiplayer.get_peers())
+	mult_ids.append_array(MULT_UTILS.team1_players)
+	mult_ids.append_array(MULT_UTILS.team2_players)
+	#mult_ids.append(multiplayer.get_unique_id())
+	#mult_ids.append_array(multiplayer.get_peers())
 	mult_ids.sort()
 	
 	var use_teams = not (MULT_UTILS.team1_players.is_empty() and MULT_UTILS.team2_players.is_empty())
 	var per_raft_slots = {raft1: 0, raft2: 0}
 	var player : VersusPlayer
 	for i in range(mult_ids.size()):
-		var peer = mult_ids[i]
+		var person = mult_ids[i]
 		var raft_node
 		if use_teams:
-			raft_node = raft1 if MULT_UTILS.team1_players.has(peer) else raft2
+			raft_node = raft1 if MULT_UTILS.team1_players.has({id = person.id, device = person.device}) else raft2
 		else:
 			raft_node = raft1 if i % 2 == 0 else raft2
 		var initial_pos = raft_node.get_upper_left_tile().grid_pos + Vector2i(per_raft_slots[raft_node], 0) # works up to 5 players per raft
 		per_raft_slots[raft_node] += 1
-		player = SyncManager.spawn("Player" + str(peer), self, player_scene, {grid_pos = initial_pos, raft_path = raft_node.get_path()})
-		player.set_multiplayer_authority(peer)
+		print("DEVICE: " + str(person.device))
+		player = SyncManager.spawn("Player" + str(person.id) + "|" + str(person.device), self, player_scene, {grid_pos = initial_pos, raft_path = raft_node.get_path(), device = person.device})
+		player.set_multiplayer_authority(person.id)
 		raft_node.players.append(player)
 	
 	if multiplayer.is_server():

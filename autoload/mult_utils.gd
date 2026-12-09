@@ -12,6 +12,11 @@ var mult_name := ""
 # peer ids on each raft (team 0 -> raft1, team 1 -> raft2 in versus, everyone on team 1 in coop)
 var team1_players: Array = []
 var team2_players: Array = []
+var all_players: Array = []:
+	get:
+		var x = team1_players.duplicate()
+		x.append_array(team2_players.duplicate())
+		return x
 
 var ip_target := "127.0.0.1"
 const port := 12702

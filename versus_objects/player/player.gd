@@ -13,6 +13,7 @@ var item_scene
 var upgrade_scene = preload("res://scenes/versus_upgrade_select/versus_upgrade.tscn")
 var buoy_scene = load("res://versus_objects/buoy/buoy.tscn")
 
+var device_str := ""
 var walk_speed := 300
 var grid_pos : Vector2i
 var last_grid_pos: Vector2i = grid_pos
@@ -256,6 +257,7 @@ func _network_spawn(data: Dictionary) -> void:
 	position = raft.grid_pos_to_global_position(grid_pos)
 	var tile = raft.get_tile(grid_pos)
 	tile.player_ref = self
+	device_str = str(data.device)
 
 # replaces is_action_just_pressed
 func _action_edge(action: String, pressed: bool) -> bool:
@@ -265,26 +267,26 @@ func _action_edge(action: String, pressed: bool) -> bool:
 
 func _get_local_input() -> Dictionary:
 	var input := {}
-	input["left"] = Input.is_action_pressed("left")
-	input["right"] = Input.is_action_pressed("right")
-	input["up"] = Input.is_action_pressed("up")
-	input["down"] = Input.is_action_pressed("down")
+	input["left"] = Input.is_action_pressed("left" + device_str)
+	input["right"] = Input.is_action_pressed("right" + device_str)
+	input["up"] = Input.is_action_pressed("up" + device_str)
+	input["down"] = Input.is_action_pressed("down" + device_str)
 	
-	var fast_forward := Input.is_action_pressed("fast_forward")
+	var fast_forward := Input.is_action_pressed("fast_forward" + device_str)
 	input["paddling_end"] = not fast_forward and _prev_action_state.get("fast_forward", false)
 	input["paddling_start"] = _action_edge("fast_forward", fast_forward)
 	
-	var interact := Input.is_action_pressed("interact")
+	var interact := Input.is_action_pressed("interact" + device_str)
 	input["interact"] = interact
 	input["interact_pressed"] = _action_edge("interact", interact)
-	input["upgrade_pressed"] = _action_edge("execute", Input.is_action_pressed("execute"))
+	input["upgrade_pressed"] = _action_edge("execute", Input.is_action_pressed("execute" + device_str))
 	
 	if gameplay.placed_tile_coords.size() > 0:
 		input["upgrade_tiles"] = gameplay.placed_tile_coords
 		gameplay.placed_tile_coords = []
 	
 	for i in range(1, 7):
-		input["debug%d" % i] = _action_edge("debug_%d" % i, Input.is_action_pressed("debug_%d" % i))
+		input["debug%d" % i] = _action_edge("debug_%d" % i, Input.is_action_pressed("debug_" + str(i) + device_str))
 	return input
 
 func _predict_remote_input(previous_input: Dictionary, ticks_since_real_input: int) -> Dictionary: # just setting all "is_action_just_pressed" actions to false
