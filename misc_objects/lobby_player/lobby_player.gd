@@ -1,35 +1,52 @@
-extends HBoxContainer
+extends ColorRect
 
-signal kick_requested(peer_id)
+signal kick_requested(peer_id, device_id)
+signal team_change_requested(peer_id, device_id)
 
 @export var peer_id = -1
 @export var steam_id = -1
 @export var device_id = -1
 @export var display_name = ""
+@export var team = -1
 
-@onready var kick_button = $Button
-@onready var name_label := $Label
+var my_id
+
+@onready var kick_button := $LobbyPlayer/Info/Kick
+@onready var change_team_button := $LobbyPlayer/Controls/ChangeTeam
+@onready var name_label := $LobbyPlayer/Info/Label
+@onready var controller_icon := $LobbyPlayer/Info/Controller
 
 func _ready() -> void:
-	# only the host sees kick buttons, and can't kick itself
-	kick_button.visible = MULT_UTILS.is_hosting \
-			and peer_id != 1 \
-			and peer_id != multiplayer.get_unique_id()
+	my_id = multiplayer.get_unique_id()
+	
+	kick_button.visible = MULT_UTILS.is_hosting
+	
+	change_team_button.visible = peer_id == my_id or MULT_UTILS.is_hosting
+	
 	update_info()
 
 func update_info():
 	#replace with steam logic when added
 	if peer_id == 1:
-		display_name = "(HOST) " + str(peer_id)
-	elif peer_id == multiplayer.get_unique_id():
+		$LobbyPlayer/Info/Crown.show()
+		display_name = str(peer_id)
+	elif peer_id == my_id:
 		display_name = "(SELF) " + str(peer_id)
 	else:
 		display_name = str(peer_id)
 	
 	if device_id > -1:
-		display_name += "(Player " + str(device_id) + ")"
+		display_name += "(" + str(device_id) + ")"
+	else:
+		controller_icon.texture = preload("res://assets/textures/keyboard.png")
 	
 	name_label.text = display_name
+	
+	change_team_button.text = "-->" if team == 0 else "<--"
 
-func _on_button_pressed() -> void:
-	kick_requested.emit(peer_id)
+
+func _on_change_team_pressed() -> void:
+	team_change_requested.emit(peer_id, device_id)
+
+func _on_kick_pressed() -> void:
+	kick_requested.emit(peer_id, device_id)

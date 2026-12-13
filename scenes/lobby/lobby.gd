@@ -4,8 +4,6 @@ extends Node2D
 @onready var start_button = $StartButton
 @onready var team1_container = $HBoxContainer/Team1
 @onready var team2_container = $HBoxContainer/Team2
-@onready var team1_button = $Header/Team1Button
-@onready var team2_button = $Header/Team2Button
 @onready var team1_label = $Header/Label
 @onready var team2_label = $Header/Label2
 @onready var confirm_button = $ConfirmButton
@@ -19,9 +17,6 @@ var lobby_player_scene = preload("res://misc_objects/lobby_player/lobby_player.t
 var team1_players = []
 var team2_players = []
 
-#instead of this use a "struct"?
-#var team1_local_players = []
-#var team2_local_players = []
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(on_connection)
@@ -104,8 +99,6 @@ func on_leave_server():
 
 func _update_team_ui_visibility() -> void:
 	if MULT_UTILS.is_coop:
-		team1_button.hide()
-		team2_button.hide()
 		team2_label.hide()
 		team2_container.hide()
 		team1_label.text = "Players:"
@@ -130,29 +123,26 @@ func start_game():
 	else:
 		UTILS.change_to_scene(versus_gameplay_scene)
 
-func _on_team_1_button_gui_input(event: InputEvent) -> void:
-	_request_join_team(0, event.device)
 
-func _on_team_2_button_gui_input(event: InputEvent) -> void:
-	_request_join_team(1, event.device)
-
-func _request_join_team(team: int, device: int) -> void:
+func _on_switch_team_requested(peer_id: int, device: int) -> void:
+	var player = team1_players.find_custom(func(x): return x.id == peer_id and x.device == device)
+	var team = 1 if player != -1 else 0
 	if MULT_UTILS.is_hosting:
-		_move_peer_to_team(multiplayer.get_unique_id(), team, device)
+		_move_peer_to_team(peer_id, team, device)
 	else:
-		server_request_join_team.rpc_id(1, team, device)
+		server_request_join_team.rpc_id(1, peer_id, team, device)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func server_request_join_team(team: int, device: int) -> void:
+func server_request_join_team(peer_id: int, team: int, device: int) -> void:
 	if not multiplayer.is_server():
 		return
-	_move_peer_to_team(multiplayer.get_remote_sender_id(), team, device)
+	_move_peer_to_team(peer_id, team, device)
 
 
 func _move_peer_to_team(peer_id: int, team: int, device: int) -> void:
-	if device == InputEvent.DEVICE_ID_MOUSE or device == InputEvent.DEVICE_ID_KEYBOARD:
-		device = -1
+	#if device == InputEvent.DEVICE_ID_MOUSE or device == InputEvent.DEVICE_ID_KEYBOARD:
+		#device = -1
 	if (team1_players.find_custom(func(x): return x.id != peer_id and x.device == device) == -1 
 	and team2_players.find_custom(func(x): return x.id != peer_id and x.device == device) == -1):
 		return # not in the lobby
@@ -165,29 +155,36 @@ func _move_peer_to_team(peer_id: int, team: int, device: int) -> void:
 	sync_teams.rpc(team1_players, team2_players)
 
 
-func _on_lobby_player_kick_requested(peer_id: int) -> void:
-	if peer_id == multiplayer.get_unique_id():
-		return
+func _on_lobby_player_kick_requested(peer_id: int, device_id: int) -> void:
+	#if peer_id == multiplayer.get_unique_id():
+		#return
 	if MULT_UTILS.is_hosting:
-		_do_kick(peer_id)
+		_do_kick(peer_id, device_id)
 	else:
-		server_kick_peer.rpc_id(1, peer_id)
+		server_kick_peer.rpc_id(1, peer_id, device_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func server_kick_peer(peer_id: int) -> void:
+func server_kick_peer(peer_id: int, device_id: int) -> void:
 	if not multiplayer.is_server():
 		return
 	if multiplayer.get_remote_sender_id() != peer_id:
 		return
-	_do_kick(peer_id)
+	_do_kick(peer_id, device_id)
 
 
-func _do_kick(peer_id: int) -> void:
+func _do_kick(peer_id: int, device_id: int) -> void:
 	if not multiplayer.is_server() or peer_id == 1:
 		return
-	notify_kicked.rpc_id(peer_id)
-	multiplayer.multiplayer_peer.disconnect_peer(peer_id)
+	var member_num = team1_players.reduce(func(sum, x): return sum + (1 if x.id == peer_id else 0), 0) \
+	 				+ team2_players.reduce(func(sum, x): return sum + (1 if x.id == peer_id else 0), 0)
+	if member_num > 1:
+		team1_players = team1_players.filter(func(x): return x.id == peer_id and x.device == device_id)
+		team2_players = team2_players.filter(func(x): return x.id == peer_id and x.device == device_id)
+		sync_teams.rpc(team1_players, team2_players)
+	else:
+		notify_kicked.rpc_id(peer_id)
+		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -213,7 +210,9 @@ func update_teams(team1, team2):
 			var player_node = lobby_player_scene.instantiate()
 			player_node.peer_id = p.id
 			player_node.device_id = p.device
+			player_node.team = 0
 			player_node.kick_requested.connect(_on_lobby_player_kick_requested)
+			player_node.team_change_requested.connect(_on_switch_team_requested)
 			team1_container.add_child(player_node)
 			player_node.update_info()
 	for p in team2_players:
@@ -221,7 +220,9 @@ func update_teams(team1, team2):
 			var player_node = lobby_player_scene.instantiate()
 			player_node.peer_id = p.id
 			player_node.device_id = p.device
+			player_node.team = 1
 			player_node.kick_requested.connect(_on_lobby_player_kick_requested)
+			player_node.team_change_requested.connect(_on_switch_team_requested)
 			team2_container.add_child(player_node)
 			player_node.update_info()
 
@@ -256,8 +257,8 @@ func _on_confirm_button_gui_input(event: InputEvent) -> void:
 	var device = event.device
 	if event.is_action_type():
 		if multiplayer.is_server():
-			if (team1_players.find_custom(func(x): return x.id != self_id and x.device == device) == -1 
-			and team2_players.find_custom(func(x): return x.id != self_id and x.device == device) == -1):
+			if not (team1_players.find_custom(func(x): return x.id == self_id and x.device == device) != -1 
+			or team2_players.find_custom(func(x): return x.id == self_id and x.device == device) != -1):
 				if team1_players.size() <= team2_players.size():
 					team1_players.append({id = self_id, device = device})
 				else:

@@ -51,11 +51,6 @@ alignment = 1
 layout_mode = 2
 text = "Team 1:"
 
-[node name="Team1Button" type="Button" parent="Header" unique_id=1434965205]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Join"
-
 [node name="Spacer" type="Control" parent="Header" unique_id=175462774]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -63,11 +58,6 @@ size_flags_horizontal = 3
 [node name="Label2" type="Label" parent="Header" unique_id=521618849]
 layout_mode = 2
 text = "Team 2:"
-
-[node name="Team2Button" type="Button" parent="Header" unique_id=940410812]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Join"
 
 [node name="Spacer2" type="Control" parent="Header" unique_id=258448001]
 layout_mode = 2
@@ -101,6 +91,4 @@ one_shot = true
 [connection signal="pressed" from="StartButton" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="BackButton" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="LocalButton" to="." method="_on_local_button_pressed"]
-[connection signal="gui_input" from="Header/Team1Button" to="." method="_on_team_1_button_gui_input"]
-[connection signal="gui_input" from="Header/Team2Button" to="." method="_on_team_2_button_gui_input"]
 [connection signal="gui_input" from="ConfirmButton" to="." method="_on_confirm_button_gui_input"]
