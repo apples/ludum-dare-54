@@ -141,8 +141,6 @@ func server_request_join_team(peer_id: int, team: int, device: int) -> void:
 
 
 func _move_peer_to_team(peer_id: int, team: int, device: int) -> void:
-	#if device == InputEvent.DEVICE_ID_MOUSE or device == InputEvent.DEVICE_ID_KEYBOARD:
-		#device = -1
 	if (team1_players.find_custom(func(x): return x.id != peer_id and x.device == device) == -1 
 	and team2_players.find_custom(func(x): return x.id != peer_id and x.device == device) == -1):
 		return # not in the lobby
@@ -255,6 +253,8 @@ func _on_local_button_pressed() -> void:
 func _on_confirm_button_gui_input(event: InputEvent) -> void:
 	var self_id = multiplayer.get_unique_id()
 	var device = event.device
+	if device == InputEvent.DEVICE_ID_MOUSE or device == InputEvent.DEVICE_ID_KEYBOARD:
+		device = -1
 	if event.is_action_type():
 		if multiplayer.is_server():
 			if not (team1_players.find_custom(func(x): return x.id == self_id and x.device == device) != -1 
