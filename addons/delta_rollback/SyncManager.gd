@@ -694,6 +694,7 @@ func _do_tick(is_rollback: bool = false) -> bool:
 		peers_ticks_since_real_input[peer_id] = -1 if peer.last_remote_input_tick_received == 0 \
 		 else current_tick - peer.last_remote_input_tick_received
 	input_frame = sync_booster.call_predict_missing_input(peers_ticks_since_real_input, input_frame, previous_frame)
+	#uncomment if input prediction hashes are causing issues
 	#for peer_id in peers:
 		#if input_frame.is_player_input_predicted(peer_id):
 			#var pred := input_frame.get_player_input(peer_id)

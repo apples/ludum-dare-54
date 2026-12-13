@@ -283,6 +283,8 @@ func _get_local_input() -> Dictionary:
 	if gameplay.placed_tile_coords.size() > 0:
 		input["upgrade_tiles"] = gameplay.placed_tile_coords
 		gameplay.placed_tile_coords = []
+	else:
+		input["upgrade_tiles"] = []
 	
 	for i in range(1, 7):
 		input["debug%d" % i] = _action_edge("debug_%d" % i, Input.is_action_pressed("debug_%d" % i))
@@ -292,18 +294,20 @@ func _predict_remote_input(previous_input: Dictionary, ticks_since_real_input: i
 	if !previous_input:
 		return {}
 	
+	var predicted = previous_input.duplicate()
+	
 	if ticks_since_real_input > 0:
-		previous_input["interact_pressed"] = false
-		previous_input["upgrade_pressed"] = false
-		previous_input["paddling_start"] = false
-		previous_input["paddling_end"] = false
-		previous_input["upgrade_tiles"] = []
+		predicted["interact_pressed"] = false
+		predicted["upgrade_pressed"] = false
+		predicted["paddling_start"] = false
+		predicted["paddling_end"] = false
+		predicted["upgrade_tiles"] = []
 		
-		previous_input["debug1"] = false
-		previous_input["debug2"] = false
-		previous_input["debug3"] = false
-		previous_input["debug4"] = false
-		previous_input["debug5"] = false
-		previous_input["debug6"] = false
+		predicted["debug1"] = false
+		predicted["debug2"] = false
+		predicted["debug3"] = false
+		predicted["debug4"] = false
+		predicted["debug5"] = false
+		predicted["debug6"] = false
 		
-	return previous_input
+	return predicted
