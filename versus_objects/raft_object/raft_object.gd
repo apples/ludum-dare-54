@@ -55,6 +55,7 @@ func _network_spawn(data: Dictionary) -> void:
 		instant_move(player_ref.position)
 	else:
 		var tile = raft.get_tile(data.grid_pos)
+		grid_pos = tile.grid_pos
 		instant_move(tile.position)
 		tile.tile_object = self
 		raft.check_matches(tile)
