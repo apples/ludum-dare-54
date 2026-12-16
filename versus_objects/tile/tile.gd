@@ -6,9 +6,23 @@ var damage_number_scene = preload("res://singleplayer_objects/damage_numbers/dam
 var tile_break_scene = preload("res://singleplayer_objects/VFX/tile_break/tile_break.tscn")
 var buoy_scene = load("res://versus_objects/buoy/buoy.tscn")
 
-@export var tile_object: VersusItem = null
+var _tile_object: VersusItem = null
+var tile_object: VersusItem:
+	get:
+		if not _in_tree(_tile_object):
+			_tile_object = null
+		return _tile_object
+	set(value):
+		_tile_object = value
 
-var player_ref : VersusPlayer = null
+var _player_ref: VersusPlayer = null
+var player_ref: VersusPlayer:
+	get:
+		if not _in_tree(_player_ref):
+			_player_ref = null
+		return _player_ref
+	set(value):
+		_player_ref = value
 
 var raft_ref: VersusRaft
 var grid_pos: Vector2i
@@ -107,7 +121,8 @@ func damage(value: int):
 		var dmg_number = damage_number_scene.instantiate()
 		dmg_number.number_value = value
 		dmg_number.position = self.position
-		get_parent().add_child(dmg_number)
+		if get_parent():
+			get_parent().add_child(dmg_number)
 		health -= value
 
 func ignite(amount: int = max_fire_health_ticks):

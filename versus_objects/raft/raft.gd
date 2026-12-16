@@ -117,7 +117,7 @@ func place_tile(coord: Vector2i) -> void:
 func get_random_tile() -> VersusTile:
 	if tiles.is_empty():
 		return null
-	var tile_list = tiles.values()
+	var tile_list = _get_sorted_tiles()
 	return tile_list[MULT_UTILS.mult_rng.randi_range(0, tile_list.size() - 1)]
 
 func get_random_empty_tile_in_column(column: int) -> VersusTile:
@@ -149,7 +149,7 @@ func get_random_empty_tile_in_column(column: int) -> VersusTile:
 		return not_near_player[MULT_UTILS.mult_rng.randi_range(0, not_near_player.size() - 1)]
 	else:
 		if col_tiles.size() < 1:
-			for t: VersusTile in tiles.values():
+			for t: VersusTile in _get_sorted_tiles():
 				if not t.tile_object:
 					return t
 			return null
@@ -157,12 +157,12 @@ func get_random_empty_tile_in_column(column: int) -> VersusTile:
 
 func get_random_empty_tile() -> VersusTile:
 	var empts = []
-	for t: VersusTile in tiles.values():
+	for t: VersusTile in _get_sorted_tiles():
 		if not t.tile_object and not t.player_ref:
 			empts.append(t)
 	
 	if empts.is_empty():
-		for t: VersusTile in tiles.values():
+		for t: VersusTile in _get_sorted_tiles():
 			if not t.tile_object:
 				return t
 		return null
@@ -180,6 +180,11 @@ func get_random_empty_tile() -> VersusTile:
 	else:
 		return empts[MULT_UTILS.mult_rng.randi_range(0, empts.size() - 1)]
 
+func _get_sorted_tiles() -> Array:
+	var tile_list: Array = tiles.values()
+	tile_list.sort_custom(_tile_pos_sort)
+	return tile_list
+
 func get_upper_left_tile():
 	return tiles[tiles.keys().reduce(func(accum, tile): return tile if tile.x + tile.y < accum.x + accum.y else accum)]
 
@@ -192,10 +197,13 @@ func place_object(tile: VersusTile, object, comboLevel = 0):
 func pickup_object(tile: VersusTile, player: VersusPlayer) -> void:
 	player.held_object = tile.tile_object
 	tile.tile_object = null
-	player.held_object.instant_move(player.position + Vector2(0, -16) - position)
+	if player.held_object:
+		player.held_object.instant_move(player.position + Vector2(0, -16) - position)
 
 func check_matches(tile: VersusTile, comboLevel = 0) -> void:
 	if gameplay.dying:
+		return
+	if not tile.tile_object:
 		return
 	
 	var start_coord := tile.grid_pos
@@ -356,7 +364,7 @@ func gem_effect(match_tiles: Array[VersusTile], level: int):
 				gameplay.score += 5
 	
 	for key in object_counter.keys():
-		if object_counter[key] > 1:
+		if object_counter[key] > 1 and key != GLOBAL_VARS.object_type.BOMB:
 			match_effect(match_tiles, key, object_counter[key] - 1)
 
 func generate_initial_platform(offset: Vector2 = Vector2(0, 0)) -> void:

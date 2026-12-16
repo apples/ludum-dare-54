@@ -296,7 +296,7 @@ func gem_effect(match_tiles: Array[CoopTile], level: int):
 				gameplay.score += 5
 	
 	for key in object_counter.keys():
-		if object_counter[key] > 1:
+		if object_counter[key] > 1 and key != GLOBAL_VARS.object_type.BOMB:
 			match_effect(match_tiles, key, object_counter[key] - 1)
 
 func generate_initial_platform() -> void:
