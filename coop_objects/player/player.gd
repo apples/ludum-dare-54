@@ -219,6 +219,12 @@ func walk(direction: Vector2i):
 		raft.get_tile(grid_pos).player_ref = self
 		move_ticks = 0
 
+func get_safe_pos() -> Vector2:
+	return lerp(
+		raft.grid_pos_to_global_position(last_grid_pos),
+		raft.grid_pos_to_global_position(grid_pos),
+		clampf(float(move_ticks) / float(move_ticks_target), 0.0, 1.0))
+
 func _save_state() -> Dictionary:
 	return {
 		grid_pos = grid_pos,

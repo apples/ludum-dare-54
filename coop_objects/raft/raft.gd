@@ -145,7 +145,8 @@ func place_object(tile: CoopTile, object, comboLevel = 0):
 func pickup_object(tile: CoopTile, player: CoopPlayer) -> void:
 	player.held_object = tile.tile_object
 	tile.tile_object = null
-	player.held_object.instant_move(player.position + Vector2(0, -16) - position)
+	if player.held_object:
+		player.held_object.instant_move(to_local(player.get_safe_pos() + Vector2(0, -16)))
 
 func check_matches(tile: CoopTile, comboLevel = 0) -> void:
 	if gameplay.dying:

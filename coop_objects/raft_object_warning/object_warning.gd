@@ -66,6 +66,7 @@ func _save_state() -> Dictionary:
 		move_frames = move_frames,
 		start_pos = start_pos,
 		launch_frames = launch_frames,
+		grid_pos = grid_pos
 	}
 
 func _load_state(state: Dictionary) -> void:
@@ -74,6 +75,7 @@ func _load_state(state: Dictionary) -> void:
 	move_frames = state['move_frames']
 	start_pos = state['start_pos']
 	launch_frames = state['launch_frames']
+	grid_pos = state['grid_pos']
 
 func _network_spawn(data: Dictionary) -> void:
 	type = GLOBAL_VARS.object_type.ALERT

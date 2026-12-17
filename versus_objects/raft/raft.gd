@@ -198,7 +198,7 @@ func pickup_object(tile: VersusTile, player: VersusPlayer) -> void:
 	player.held_object = tile.tile_object
 	tile.tile_object = null
 	if player.held_object:
-		player.held_object.instant_move(player.position + Vector2(0, -16) - position)
+		player.held_object.instant_move(to_local(player.get_safe_pos() + Vector2(0, -16)))
 
 func check_matches(tile: VersusTile, comboLevel = 0) -> void:
 	if gameplay.dying:
