@@ -21,7 +21,7 @@ func _ready() -> void:
 	
 	kick_button.visible = MULT_UTILS.is_hosting
 	
-	change_team_button.visible = peer_id == my_id or MULT_UTILS.is_hosting
+	change_team_button.visible = not MULT_UTILS.is_coop and (peer_id == my_id or MULT_UTILS.is_hosting)
 	
 	update_info()
 
