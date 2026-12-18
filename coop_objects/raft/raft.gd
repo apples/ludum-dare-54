@@ -105,7 +105,7 @@ func get_random_empty_tile_in_column(column: int) -> CoopTile:
 		return not_near_player[MULT_UTILS.mult_rng.randi_range(0, not_near_player.size() - 1)]
 	else:
 		if col_tiles.size() < 1:
-			for t: CoopTile in tiles.values():
+			for t: CoopTile in _get_sorted_tiles():
 				if not t.tile_object:
 					return t
 			return null
@@ -113,12 +113,12 @@ func get_random_empty_tile_in_column(column: int) -> CoopTile:
 
 func get_random_empty_tile() -> CoopTile:
 	var empts = []
-	for t:CoopTile in tiles.values():
+	for t:CoopTile in _get_sorted_tiles():
 		if not t.tile_object and not t.player_ref:
 			empts.append(t)
 	
 	if empts.is_empty():
-		for t: CoopTile in tiles.values():
+		for t: CoopTile in _get_sorted_tiles():
 			if not t.tile_object:
 				return t
 		return null
@@ -136,6 +136,11 @@ func get_random_empty_tile() -> CoopTile:
 	else:
 		return empts[MULT_UTILS.mult_rng.randi_range(0, empts.size() - 1)]
 
+func _get_sorted_tiles() -> Array:
+	var tile_list: Array = tiles.values()
+	tile_list.sort_custom(_tile_pos_sort)
+	return tile_list
+
 func place_object(tile: CoopTile, object, comboLevel = 0):
 	tile.tile_object = object
 	tile.tile_object.instant_move(tile.position)
@@ -151,6 +156,9 @@ func pickup_object(tile: CoopTile, player: CoopPlayer) -> void:
 func check_matches(tile: CoopTile, comboLevel = 0) -> void:
 	if gameplay.dying:
 		return
+	if not tile.tile_object:
+		return
+	
 	var start_coord := tile.grid_pos
 	var type := tile.tile_object.type
 	var match_tiles : Array[CoopTile] = [tile]

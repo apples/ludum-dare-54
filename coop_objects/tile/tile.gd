@@ -6,9 +6,23 @@ var damage_number_scene = preload("res://singleplayer_objects/damage_numbers/dam
 var tile_break_scene = preload("res://singleplayer_objects/VFX/tile_break/tile_break.tscn")
 var buoy_scene = load("res://coop_objects/buoy/buoy.tscn")
 
-@export var tile_object: CoopItem = null
+var _tile_object: CoopItem = null
+var tile_object: CoopItem:
+	get:
+		if not _in_tree(_tile_object):
+			_tile_object = null
+		return _tile_object
+	set(value):
+		_tile_object = value
 
-var player_ref : CoopPlayer = null
+var _player_ref: CoopPlayer = null
+var player_ref: CoopPlayer:
+	get:
+		if not _in_tree(_player_ref):
+			_player_ref = null
+		return _player_ref
+	set(value):
+		_player_ref = value
 
 var raft_ref: CoopRaft
 var grid_pos: Vector2i
@@ -69,6 +83,7 @@ func _set_health(value: int):
 			SyncManager.spawn("Buoy", $"/root/CoopGameplay/BuoyParent", buoy_scene, {pos = raft_ref.grid_pos_to_global_position(grid_pos), player_path = player_ref.get_path()})
 		if tile_object:
 			SyncManager.despawn(tile_object)
+			tile_object = null
 		SyncManager.despawn(self)
 	else:
 		_set_damage_sprite()
@@ -107,7 +122,8 @@ func damage(value: int):
 		var dmg_number = damage_number_scene.instantiate()
 		dmg_number.number_value = value
 		dmg_number.position = self.position
-		get_parent().add_child(dmg_number)
+		if get_parent():
+			get_parent().add_child(dmg_number)
 		health -= value
 
 func ignite(amount: int = max_fire_health_ticks):
@@ -165,9 +181,12 @@ func _save_state() -> Dictionary:
 		health = health,
 		fire_health_ticks = fire_health_ticks,
 		burn_ticks_left = burn_ticks_left,
-		tile_object_path = tile_object.get_path() if tile_object else ^"",
-		player_ref_path = player_ref.get_path() if player_ref else ^"",
+		tile_object_path = tile_object.get_path() if _in_tree(tile_object) else ^"",
+		player_ref_path = player_ref.get_path() if _in_tree(player_ref) else ^"",
 	}
+
+func _in_tree(node) -> bool:
+	return node != null and is_instance_valid(node) and node.is_inside_tree()
 
 func _load_state(state: Dictionary) -> void:
 	_health = state['health']

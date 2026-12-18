@@ -51,6 +51,8 @@ var spawnables = [
 var spawnables_bag := []
 
 func _ready() -> void:
+	setup_input()
+	
 	multiplayer.peer_disconnected.connect(on_error)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.server_disconnected.connect(on_error)
@@ -70,6 +72,24 @@ func _ready() -> void:
 		_try_start_sync()
 	else:
 		MULT_UTILS.notify_gameplay_ready()
+
+func setup_input():
+	var my_players = MULT_UTILS.all_players.filter(func(x): return x.id == multiplayer.get_unique_id())
+	var actions = InputMap.get_actions()
+	for player in my_players:
+		for action in actions:
+			var new_action = action + str(player.device)
+			if InputMap.has_action(new_action):
+				InputMap.erase_action(new_action)
+			InputMap.add_action(new_action)
+			for event in InputMap.action_get_events(action):
+				var e = event.duplicate()
+				if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+					if player.device > -1:
+						e.device = player.device
+						InputMap.action_add_event(new_action, e)
+				elif player.device < 0:
+					InputMap.action_add_event(new_action, e)
 
 func _on_gameplay_peer_ready(_peer_id: int) -> void:
 	_try_start_sync()
@@ -92,9 +112,13 @@ func _try_start_sync() -> void:
 	MULT_UTILS.mult_rng.set_seed(randi())
 	MULT_UTILS.sync_rng.rpc(MULT_UTILS.mult_rng.get_seed())
 	
-	var rtt := MULT_UTILS.get_measured_rtt_msec()
-	if rtt > 0:
-		SyncManager.set_input_delay(clampi(ceili(rtt / 33.333), 2, 6))
+	var all_players = MULT_UTILS.all_players
+	if all_players.all(func(x): return x.id == all_players[0].id):
+		SyncManager.set_input_delay(1)
+	else:
+		var rtt := MULT_UTILS.get_measured_rtt_msec()
+		if rtt > 0:
+			SyncManager.set_input_delay(clampi(ceili(rtt / 33.333), 2, 6))
 	
 	SyncManager.start()
 
@@ -116,16 +140,15 @@ func on_sync_start():
 	raft.generate_initial_platform()
 	
 	var mult_ids = []
-	mult_ids.append(multiplayer.get_unique_id())
-	mult_ids.append_array(multiplayer.get_peers())
-	mult_ids.sort()
+	mult_ids.append_array(MULT_UTILS.all_players)
+	mult_ids.sort_custom(func(x, y): return x.id < y.id if x.id != y.id else x.device < y.device)
 	
 	var player : CoopPlayer
 	var initial_pos = Vector2i(10, 8)
-	for peer in mult_ids:
-		player = SyncManager.spawn("Player" + str(peer), self, player_scene, {grid_pos = initial_pos})
+	for person in mult_ids:
+		player = SyncManager.spawn("Player" + str(person.id) + "|" + str(person.device), self, player_scene, {grid_pos = initial_pos, device = person.device})
 		initial_pos += Vector2i.LEFT
-		player.set_multiplayer_authority(peer)
+		player.set_multiplayer_authority(person.id)
 		raft.players.append(player)
 	
 	if multiplayer.is_server():

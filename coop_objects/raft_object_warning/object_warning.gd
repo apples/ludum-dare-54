@@ -56,7 +56,7 @@ func _network_process(input: Dictionary):
 			var raft : CoopRaft = $"/root/CoopGameplay/Raft"
 			raft.get_tile(grid_pos).player_ref = player_ref
 		else:
-			SyncManager.spawn("item", $"/root/CoopGameplay/ItemParent", item_scene, {type = spawn_item, grid_pos = grid_pos})
+			SyncManager.spawn("item" + str(grid_pos.x) + "_" + str(grid_pos.y)+ "_", $"/root/CoopGameplay/ItemParent", item_scene, {type = spawn_item, grid_pos = grid_pos})
 		SyncManager.despawn(self)
 
 func _save_state() -> Dictionary:

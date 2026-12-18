@@ -77,9 +77,6 @@ func _ready() -> void:
 
 func setup_input():
 	var my_players = MULT_UTILS.all_players.filter(func(x): return x.id == multiplayer.get_unique_id())
-	#if my_players.size() < 2:
-		#return
-	#my_players[my_players.find_custom(func(x): return x.device < 0)].device = 127
 	var actions = InputMap.get_actions()
 	for player in my_players:
 		for action in actions:
@@ -148,9 +145,7 @@ func on_sync_start():
 	var mult_ids = []
 	mult_ids.append_array(MULT_UTILS.team1_players)
 	mult_ids.append_array(MULT_UTILS.team2_players)
-	#mult_ids.append(multiplayer.get_unique_id())
-	#mult_ids.append_array(multiplayer.get_peers())
-	mult_ids.sort()
+	mult_ids.sort_custom(func(x, y): return x.id < y.id if x.id != y.id else x.device < y.device)
 	
 	var use_teams = not (MULT_UTILS.team1_players.is_empty() and MULT_UTILS.team2_players.is_empty())
 	var per_raft_slots = {raft1: 0, raft2: 0}
