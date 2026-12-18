@@ -50,7 +50,7 @@ text = "X"
 [node name="Controls" type="HBoxContainer" parent="LobbyPlayer" unique_id=150543503]
 layout_mode = 2
 
-[node name="Button" type="Button" parent="LobbyPlayer/Controls" unique_id=1719946190]
+[node name="LeftButton" type="Button" parent="LobbyPlayer/Controls" unique_id=1719946190]
 layout_mode = 2
 text = "<"
 
@@ -58,7 +58,7 @@ text = "<"
 layout_mode = 2
 texture = ExtResource("3_ydj52")
 
-[node name="Button2" type="Button" parent="LobbyPlayer/Controls" unique_id=320815819]
+[node name="RightButton" type="Button" parent="LobbyPlayer/Controls" unique_id=320815819]
 layout_mode = 2
 text = ">"
 
@@ -67,4 +67,6 @@ layout_mode = 2
 text = "->"
 
 [connection signal="pressed" from="LobbyPlayer/Info/Kick" to="." method="_on_kick_pressed"]
+[connection signal="pressed" from="LobbyPlayer/Controls/LeftButton" to="." method="_on_left_button_pressed"]
+[connection signal="pressed" from="LobbyPlayer/Controls/RightButton" to="." method="_on_right_button_pressed"]
 [connection signal="pressed" from="LobbyPlayer/Controls/ChangeTeam" to="." method="_on_change_team_pressed"]

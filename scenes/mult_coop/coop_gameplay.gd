@@ -139,14 +139,14 @@ func _on_peer_disconnected(peer_id: int) -> void:
 func on_sync_start():
 	raft.generate_initial_platform()
 	
-	var mult_ids = []
-	mult_ids.append_array(MULT_UTILS.all_players)
-	mult_ids.sort_custom(func(x, y): return x.id < y.id if x.id != y.id else x.device < y.device)
+	var mult_players = []
+	mult_players.append_array(MULT_UTILS.all_players)
+	mult_players.sort_custom(func(x, y): return x.id < y.id if x.id != y.id else x.device < y.device)
 	
 	var player : CoopPlayer
 	var initial_pos = Vector2i(10, 8)
-	for person in mult_ids:
-		player = SyncManager.spawn("Player" + str(person.id) + "|" + str(person.device), self, player_scene, {grid_pos = initial_pos, device = person.device})
+	for person in mult_players:
+		player = SyncManager.spawn("Player" + str(person.id) + "|" + str(person.device), self, player_scene, {grid_pos = initial_pos, device = person.device, skin = person.skin})
 		initial_pos += Vector2i.LEFT
 		player.set_multiplayer_authority(person.id)
 		raft.players.append(player)

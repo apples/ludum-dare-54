@@ -142,25 +142,24 @@ func on_sync_start():
 	raft1.generate_initial_platform(Vector2(4, 8))
 	raft2.generate_initial_platform(Vector2(3, 8))
 	
-	var mult_ids = []
-	mult_ids.append_array(MULT_UTILS.team1_players)
-	mult_ids.append_array(MULT_UTILS.team2_players)
-	mult_ids.sort_custom(func(x, y): return x.id < y.id if x.id != y.id else x.device < y.device)
+	var mult_players = []
+	mult_players.append_array(MULT_UTILS.team1_players)
+	mult_players.append_array(MULT_UTILS.team2_players)
+	mult_players.sort_custom(func(x, y): return x.id < y.id if x.id != y.id else x.device < y.device)
 	
 	var use_teams = not (MULT_UTILS.team1_players.is_empty() and MULT_UTILS.team2_players.is_empty())
 	var per_raft_slots = {raft1: 0, raft2: 0}
 	var player : VersusPlayer
-	for i in range(mult_ids.size()):
-		var person = mult_ids[i]
+	for i in range(mult_players.size()):
+		var person = mult_players[i]
 		var raft_node
 		if use_teams:
-			raft_node = raft1 if MULT_UTILS.team1_players.has({id = person.id, device = person.device}) else raft2
+			raft_node = raft1 if MULT_UTILS.team1_players.find_custom(func(x): return x.id == person.id and x.device == person.device) != -1 else raft2
 		else:
 			raft_node = raft1 if i % 2 == 0 else raft2
 		var initial_pos = raft_node.get_upper_left_tile().grid_pos + Vector2i(per_raft_slots[raft_node], 0) # works up to 5 players per raft
 		per_raft_slots[raft_node] += 1
-		print("DEVICE: " + str(person.device))
-		player = SyncManager.spawn("Player" + str(person.id) + "|" + str(person.device), self, player_scene, {grid_pos = initial_pos, raft_path = raft_node.get_path(), device = person.device})
+		player = SyncManager.spawn("Player" + str(person.id) + "|" + str(person.device), self, player_scene, {grid_pos = initial_pos, raft_path = raft_node.get_path(), device = person.device, skin = person.skin})
 		player.set_multiplayer_authority(person.id)
 		raft_node.players.append(player)
 	

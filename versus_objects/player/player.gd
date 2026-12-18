@@ -264,6 +264,13 @@ func _network_spawn(data: Dictionary) -> void:
 	var tile = raft.get_tile(grid_pos)
 	tile.player_ref = self
 	device_str = str(data.device)
+	
+	var skin_mod = Color(
+		1.0 if data.skin < 4 else 0.5,
+		1.0 if (data.skin % 4) < 2 else 0.5,
+		1.0 if data.skin % 2 == 0 else 0.5, 1.0)
+	$AnimatedSprite2D.modulate = skin_mod
+	$Reflection.modulate = skin_mod
 
 # replaces is_action_just_pressed
 func _action_edge(action: String, pressed: bool) -> bool:
