@@ -173,10 +173,11 @@ func on_error(error = null):
 	disconnect_timer.start()
 
 func _on_disconnect_timer_timeout() -> void:
-	SyncManager.stop()
-	multiplayer.multiplayer_peer.close()
-	SyncManager.clear_peers()
+	MULT_UTILS.cleanup_session()
 	UTILS.change_to_scene(mult_select_scene)
+
+func _exit_tree() -> void:
+	MULT_UTILS.cleanup_session()
 
 func fill_column_bag():
 	for r in column_ranges:

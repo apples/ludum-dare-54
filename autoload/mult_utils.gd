@@ -43,6 +43,19 @@ func clear_teams() -> void:
 	team1_players = []
 	team2_players = []
 
+func cleanup_session() -> void:
+	if SyncManager.started or SyncManager._host_starting:
+		SyncManager.stop()
+	SyncManager.clear_peers()
+	var peer = multiplayer.multiplayer_peer
+	if peer != null and peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	clear_lobby_ready()
+	clear_gameplay_ready()
+	clear_teams()
+	clear_rtt_measurements()
+
 func get_team_of_peer(peer_id: int) -> int:
 	return 1 if team2_players.has(peer_id) else 0
 

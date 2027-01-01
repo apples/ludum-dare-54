@@ -19,16 +19,14 @@ var team2_players = []
 
 
 func _ready() -> void:
+	MULT_UTILS.cleanup_session()
+
 	multiplayer.peer_connected.connect(on_connection)
 	multiplayer.peer_disconnected.connect(on_disconnect)
 	multiplayer.server_disconnected.connect(on_leave_server)
 	multiplayer.connection_failed.connect(on_leave_server)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	MULT_UTILS.lobby_peer_ready.connect(_on_lobby_peer_ready)
-
-	if MULT_UTILS.is_hosting:
-		MULT_UTILS.clear_lobby_ready()
-		MULT_UTILS.clear_teams()
 
 	public_switch.disabled = !MULT_UTILS.is_hosting #should mult sync this for info
 	start_button.disabled = true
@@ -90,8 +88,7 @@ func _update_start_button() -> void:
 	start_button.disabled = not MULT_UTILS.is_hosting or not _all_peers_lobby_ready()
 
 func on_leave_server():
-	multiplayer.multiplayer_peer.close()
-	MULT_UTILS.clear_teams()
+	MULT_UTILS.cleanup_session()
 	UTILS.change_to_scene(mult_select_scene)
 
 func _update_team_ui_visibility() -> void:
