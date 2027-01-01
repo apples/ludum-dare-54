@@ -35,7 +35,6 @@ var raft_charges = 1:
 	set(x):
 		raft_charges = x
 		charge_label.text = str(raft_charges)
-var placed_tile_coords = []
 
 var column_ranges := [[1, 16], [5, 12], [7, 10]]
 var column_bag := []

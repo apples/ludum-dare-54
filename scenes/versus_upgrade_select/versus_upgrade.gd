@@ -13,7 +13,6 @@ var raft: VersusRaft
 	$UpgradeSelection/Box2/AnimatedSprite2D,
 	$UpgradeSelection/Box3/AnimatedSprite2D
 	]
-@onready var gameplay = self.get_parent()
 
 @onready var module = $Module
 @onready var input_timer = $InputTimer
@@ -84,7 +83,7 @@ func _process(_delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			check_valid()
 			if valid:
-				gameplay.placed_tile_coords = options[selection]
+				player.placed_tile_coords = options[selection]
 				queue_free()
 
 func render_selection():

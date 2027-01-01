@@ -30,7 +30,6 @@ var score = 0:
 		score_label.text = str(score)
 
 var raft_charges : Array[int] = [1, 1]
-var placed_tile_coords = []
 
 var buoys : Array[Node2D] = []
 

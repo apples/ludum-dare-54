@@ -37,6 +37,7 @@ var recent_input_dir := Vector2i(0, 0)
 var tile_placements : Array[Vector2i] = []
 var upgrade_node : Node
 var upgrade_allowed = true
+var placed_tile_coords = []
 
 
 var _prev_action_state := {}
@@ -67,6 +68,7 @@ func _process(_delta: float) -> void:
 	if want_upgrade and not has_upgrade:
 		upgrade_allowed = false
 		upgrade_node = upgrade_scene.instantiate()
+		upgrade_node.player = self
 		gameplay.add_child(upgrade_node)
 	
 	if held_object:
@@ -295,9 +297,9 @@ func _get_local_input() -> Dictionary:
 	input["interact_pressed"] = _action_edge("interact", interact)
 	input["upgrade_pressed"] = _action_edge("execute", Input.is_action_pressed("execute" + device_str))
 	
-	if gameplay.placed_tile_coords.size() > 0:
-		input["upgrade_tiles"] = gameplay.placed_tile_coords
-		gameplay.placed_tile_coords = []
+	if placed_tile_coords.size() > 0:
+		input["upgrade_tiles"] = placed_tile_coords
+		placed_tile_coords = []
 	else:
 		input["upgrade_tiles"] = []
 	
