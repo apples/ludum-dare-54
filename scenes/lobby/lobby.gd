@@ -19,7 +19,15 @@ var team2_players = []
 
 
 func _ready() -> void:
-	MULT_UTILS.cleanup_session()
+	var reused_connection := MULT_UTILS.consume_client_preconnected()
+	if not reused_connection:
+		MULT_UTILS.cleanup_session()
+	else:
+		var existing_peer = multiplayer.multiplayer_peer
+		if existing_peer == null or existing_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+			MULT_UTILS.cleanup_session()
+			UTILS.change_to_scene(mult_select_scene)
+			return
 
 	multiplayer.peer_connected.connect(on_connection)
 	multiplayer.peer_disconnected.connect(on_disconnect)
@@ -32,30 +40,27 @@ func _ready() -> void:
 	start_button.disabled = true
 	_update_team_ui_visibility()
 
-	var peer = ENetMultiplayerPeer.new()
-	var error = null
-
 	if MULT_UTILS.is_hosting:
-		error = peer.create_server(MULT_UTILS.port, MULT_UTILS.max_connections)
-	else:
-		error = peer.create_client(MULT_UTILS.ip_target, MULT_UTILS.port)
-
-	if error:
-		UTILS.change_to_scene(mult_select_scene)
-		return
-
-	multiplayer.multiplayer_peer = peer
-
-	if MULT_UTILS.is_hosting:
+		var peer = ENetMultiplayerPeer.new()
+		var error = peer.create_server(MULT_UTILS.port, MULT_UTILS.max_connections)
+		if error:
+			MULT_UTILS.cleanup_session()
+			UTILS.change_to_scene(mult_select_scene)
+			return
+		multiplayer.multiplayer_peer = peer
 		team1_players.append({id = multiplayer.get_unique_id(), device = -1, skin = 0})
 		sync_teams.rpc(team1_players, team2_players)
 		_update_start_button()
+	elif reused_connection:
+		MULT_UTILS.notify_lobby_ready()
 
 
 func _on_connected_to_server() -> void:
 	MULT_UTILS.notify_lobby_ready()
 
 func _on_lobby_peer_ready(_peer_id: int) -> void:
+	if MULT_UTILS.is_hosting:
+		sync_teams.rpc(team1_players, team2_players)
 	_update_start_button()
 
 func on_connection(id):
@@ -66,7 +71,6 @@ func on_connection(id):
 			team1_players.append({id = id, device = -1, skin = 0})
 		else:
 			team2_players.append({id = id, device = -1, skin = 0})
-		sync_teams.rpc(team1_players, team2_players)
 
 func on_disconnect(id):
 	SyncManager.remove_peer(id)

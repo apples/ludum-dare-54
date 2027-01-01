@@ -9,6 +9,8 @@ var is_public := false
 
 var mult_name := ""
 
+var client_preconnected := false
+
 # peer ids on each raft (team 0 -> raft1, team 1 -> raft2 in versus, everyone on team 1 in coop)
 var team1_players: Array = []
 var team2_players: Array = []
@@ -48,13 +50,19 @@ func cleanup_session() -> void:
 		SyncManager.stop()
 	SyncManager.clear_peers()
 	var peer = multiplayer.multiplayer_peer
-	if peer != null and peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+	if peer is ENetMultiplayerPeer and peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
 		peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	client_preconnected = false
 	clear_lobby_ready()
 	clear_gameplay_ready()
 	clear_teams()
 	clear_rtt_measurements()
+
+func consume_client_preconnected() -> bool:
+	var value := client_preconnected
+	client_preconnected = false
+	return value
 
 func get_team_of_peer(peer_id: int) -> int:
 	return 1 if team2_players.has(peer_id) else 0
