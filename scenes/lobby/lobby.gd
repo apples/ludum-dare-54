@@ -100,6 +100,18 @@ func _update_team_ui_visibility() -> void:
 		team2_container.hide()
 		team1_label.text = "Players:"
 
+func _get_player(peer_id: int, device_id: int):
+	var player = null
+	
+	var p_index = team1_players.find_custom(func(x): return x.id == peer_id and x.device == device_id)
+	if p_index != -1:
+		player = team1_players.get(p_index)
+	else:
+		p_index = team2_players.find_custom(func(x): return x.id == peer_id and x.device == device_id)
+		if p_index != -1:
+			player = team2_players.get(p_index)
+	
+	return player
 
 func _on_button_pressed() -> void:
 	on_leave_server()
@@ -138,9 +150,7 @@ func server_request_join_team(peer_id: int, team: int, device: int) -> void:
 
 
 func _move_peer_to_team(peer_id: int, team: int, device: int) -> void:
-	var player = team1_players.get(team1_players.find_custom(func(x): return x.id == peer_id and x.device == device))
-	if player == null:
-		player = team2_players.get(team2_players.find_custom(func(x): return x.id == peer_id and x.device == device))
+	var player = _get_player(peer_id, device)
 	if player == null:
 		return
 	
@@ -182,13 +192,10 @@ func _on_skin_change_requested(peer_id: int, device_id: int, skin: int):
 
 @rpc("any_peer", "call_local", "reliable")
 func do_skin_change(peer_id: int, device_id: int, skin: int):
-	
-	var player = team1_players.get(team1_players.find_custom(func(x): return x.id == peer_id and x.device == device_id))
-	if player == null:
-		player = team2_players.get(team2_players.find_custom(func(x): return x.id == peer_id and x.device == device_id))
+	var player = _get_player(peer_id, device_id)
 	if player == null:
 		return
-	print(multiplayer.get_unique_id())
+	
 	player.skin = skin
 	MULT_UTILS.team1_players = team1_players
 	MULT_UTILS.team2_players = team2_players
@@ -242,10 +249,10 @@ func update_teams(team1, team2):
 	team1_children = team1_container.get_children()
 	team2_children = team2_container.get_children()
 	for p in team1_children:
-		if not team1_players.any(func(x): return p.peer_id == x.id):
+		if not team1_players.any(func(x): return p.peer_id == x.id and p.device_id == x.device):
 			p.queue_free()
 	for p in team2_children:
-		if not team2_players.any(func(x): return p.peer_id == x.id):
+		if not team2_players.any(func(x): return p.peer_id == x.id and p.device_id == x.device):
 			p.queue_free()
 
 @rpc("any_peer", "call_local", "reliable")
