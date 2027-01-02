@@ -190,7 +190,7 @@ func get_upper_left_tile():
 
 func place_object(tile: VersusTile, object, comboLevel = 0):
 	tile.tile_object = object
-	tile.tile_object.instant_move(tile.position)
+	tile.tile_object.instant_move(tile.position) #nonexistant function as tile_object is null
 	tile.tile_object.grid_pos = tile.grid_pos
 	check_matches(tile, comboLevel)
 

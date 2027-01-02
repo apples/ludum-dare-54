@@ -52,6 +52,9 @@ func _ready() -> void:
 		sync_teams.rpc(team1_players, team2_players)
 		_update_start_button()
 	elif reused_connection:
+		var server_id := 1
+		if multiplayer.get_unique_id() != server_id and not SyncManager.has_peer(server_id):
+			SyncManager.add_peer(server_id)
 		MULT_UTILS.notify_lobby_ready()
 
 
@@ -155,12 +158,13 @@ func _move_peer_to_team(peer_id: int, team: int, device: int) -> void:
 	if player == null:
 		return
 	
-	team1_players.erase({id = peer_id, device = device, skin = player.skin})
-	team2_players.erase({id = peer_id, device = device, skin = player.skin})
+	var skin = player.skin
+	team1_players = team1_players.filter(func(x): return x.id != peer_id or x.device != device)
+	team2_players = team2_players.filter(func(x): return x.id != peer_id or x.device != device)
 	if team == 0:
-		team1_players.append({id = peer_id, device = device, skin = player.skin})
+		team1_players.append({id = peer_id, device = device, skin = skin})
 	else:
-		team2_players.append({id = peer_id, device = device, skin = player.skin})
+		team2_players.append({id = peer_id, device = device, skin = skin})
 	sync_teams.rpc(team1_players, team2_players)
 
 
@@ -197,7 +201,7 @@ func do_skin_change(peer_id: int, device_id: int, skin: int):
 	if player == null:
 		return
 	
-	player.skin = skin
+	player["skin"] = skin
 	MULT_UTILS.team1_players = team1_players
 	MULT_UTILS.team2_players = team2_players
 	
@@ -223,7 +227,8 @@ func update_teams(team1, team2):
 	var team1_children := team1_container.get_children()
 	var team2_children := team2_container.get_children()
 	for p in team1_players:
-		if not team1_children.any(func(node): return not node.is_queued_for_deletion() and node.peer_id == p.id and node.device_id == p.device):
+		var existing = team1_children.find_custom(func(node): return not node.is_queued_for_deletion() and node.peer_id == p.id and node.device_id == p.device)
+		if existing == -1:
 			var player_node = lobby_player_scene.instantiate()
 			player_node.peer_id = p.id
 			player_node.device_id = p.device
@@ -234,8 +239,13 @@ func update_teams(team1, team2):
 			player_node.skin_change_requested.connect(_on_skin_change_requested)
 			team1_container.add_child(player_node)
 			player_node.update_info()
+			player_node.update_skin()
+		else:
+			team1_children[existing].skin = p.skin
+			team1_children[existing].update_skin()
 	for p in team2_players:
-		if not team2_children.any(func(node): return not node.is_queued_for_deletion() and node.peer_id == p.id and node.device_id == p.device):
+		var existing = team2_children.find_custom(func(node): return not node.is_queued_for_deletion() and node.peer_id == p.id and node.device_id == p.device)
+		if existing == -1:
 			var player_node = lobby_player_scene.instantiate()
 			player_node.peer_id = p.id
 			player_node.device_id = p.device
@@ -246,6 +256,10 @@ func update_teams(team1, team2):
 			player_node.skin_change_requested.connect(_on_skin_change_requested)
 			team2_container.add_child(player_node)
 			player_node.update_info()
+			player_node.update_skin()
+		else:
+			team2_children[existing].skin = p.skin
+			team2_children[existing].update_skin()
 
 	team1_children = team1_container.get_children()
 	team2_children = team2_container.get_children()

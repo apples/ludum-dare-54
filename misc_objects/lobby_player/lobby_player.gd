@@ -27,6 +27,7 @@ func _ready() -> void:
 	change_team_button.visible = not MULT_UTILS.is_coop and (peer_id == my_id or MULT_UTILS.is_hosting)
 	
 	update_info()
+	update_skin()
 
 func update_info():
 	#replace with steam logic when added
